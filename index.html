@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MinutePulse — Meeting Minutes, Action Items &amp; Decisions</title>
+  <meta name="description" content="Capture meeting participants, key discussion points, decisions, and action items with owners &amp; due dates, copy-ready summaries, and printable PDFs." />
+  <meta name="theme-color" content="#1e293b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MinutePulse" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #f4f5f7;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+    @media (min-width: 768px) { body { padding-bottom: 24px; } }
+    @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+    .mobile-bottom-bar { padding-bottom: calc(10px + var(--safe-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-[#1e293b] text-white sticky top-0 z-30 shadow-md border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="app-logo" src="data:image/jpeg;base64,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" alt="MinutePulse Logo" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover ring-2 ring-amber-400/70 shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight truncate">MinutePulse</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-400/40">Meeting Minutes &amp; Action Tracker</span>
+          </div>
+          <p class="text-[11px] text-slate-300/80 truncate">100% Private &bull; Saved Locally</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="exportJsonBackup()" title="Save Minutes Backup (.json)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-100 border border-slate-700 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Save File</span>
+        </button>
+        <label title="Load Minutes Backup (.json)" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-100 border border-slate-700 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Load File</span>
+          <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+        </label>
+        <button onclick="loadDemoMeeting()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold border border-amber-400/30 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Demo</span>
+        </button>
+        <button onclick="resetMeeting()" title="Start Blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span class="hidden md:inline">Reset</span>
+        </button>
+        <button onclick="openInstallModal()" title="Install iOS / Android App" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition shadow-sm">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span class="hidden md:inline">App</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-[#293548] border-t border-slate-700/60">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar" id="step-tabs"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpi-strip"></section>
+    <section id="step-content" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6"></section>
+
+    <div class="hidden md:flex items-center justify-between pt-1">
+      <button onclick="prevStep()" id="desktop-prev-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Previous</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <button onclick="generateMinutesPDF()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm transition">
+          <i data-lucide="file-text" class="w-4 h-4"></i><span>Export Meeting Minutes PDF</span>
+        </button>
+        <button onclick="nextStep()" id="desktop-next-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1e293b] hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition disabled:opacity-40">
+          <span>Next Step</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <footer class="bg-slate-200/70 border border-slate-300/70 rounded-xl p-3.5 text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-start gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-[#1e293b] shrink-0 mt-0.5"></i>
+        <p>
+          <strong class="text-slate-800">Disclaimer &amp; Local Privacy:</strong> MinutePulse is an independent meeting minutes and action-item tracking tool. All notes, participant rosters, and action items stay 100% locally in your browser (<code class="text-[11px] bg-slate-300/60 px-1 rounded">localStorage</code>) and are never uploaded to a server. Use <strong>Save File</strong> to archive or share meeting records.
+        </p>
+      </div>
+      <span class="text-[11px] text-slate-500 shrink-0 font-medium">MinutePulse v1.0</span>
+    </footer>
+  </main>
+
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-2.5 mobile-bottom-bar z-30 flex items-center justify-between gap-2 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <button onclick="prevStep()" id="mobile-prev-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold disabled:opacity-40">
+      <i data-lucide="chevron-left" class="w-4 h-4"></i><span>Prev</span>
+    </button>
+    <div class="text-center px-1 shrink-0"><div class="text-[11px] font-bold text-slate-800" id="mobile-step-label">Step 1/4</div></div>
+    <button onclick="generateMinutesPDF()" class="inline-flex items-center justify-center gap-1 py-2.5 px-3.5 rounded-xl bg-amber-600 text-white text-xs font-bold shadow-sm">
+      <i data-lucide="file-down" class="w-4 h-4"></i><span>PDF</span>
+    </button>
+    <button onclick="nextStep()" id="mobile-next-btn" class="flex-1 inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#1e293b] text-white text-xs font-semibold disabled:opacity-40">
+      <span>Next</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
+    </button>
+  </nav>
+
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="modal-logo" src="data:image/jpeg;base64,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" alt="MinutePulse" class="w-9 h-9 rounded-xl object-cover" />
+          <h3 class="font-bold text-base text-slate-900">Install MinutePulse on Your Phone</h3>
+        </div>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5"><i data-lucide="smartphone" class="w-4 h-4 text-[#1e293b]"></i> iPhone / iPad (Safari)</div>
+          <p class="text-xs text-slate-600">Open in <strong>Safari</strong>, tap <strong>Share</strong>, and tap <strong>Add to Home Screen</strong>.</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1 flex items-center gap-1.5"><i data-lucide="tablet-smartphone" class="w-4 h-4 text-[#1e293b]"></i> Android (Chrome)</div>
+          <p class="text-xs text-slate-600">Open in <strong>Chrome</strong>, tap <strong>&#8942;</strong>, and tap <strong>Install app</strong>.</p>
+        </div>
+      </div>
+      <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-[#1e293b] text-white text-sm font-semibold">Got It</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i><span id="toast-msg">Saved</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'minutepulse_minutes_v1';
+    const STEPS = [
+      { id: 0, label: 'Meeting & People', icon: 'users' },
+      { id: 1, label: 'Discussion Points', icon: 'message-square' },
+      { id: 2, label: 'Action Items', icon: 'check-square' },
+      { id: 3, label: 'Summary & PDF', icon: 'file-text' }
+    ];
+
+    function defaultState() {
+      return {
+        currentStep: 0,
+        actionFilter: 'all',
+        meta: {
+          title: '',
+          group: '',
+          date: '',
+          time: '',
+          location: '',
+          chair: '',
+          scribe: '',
+          nextMeeting: ''
+        },
+        participants: [],
+        discussions: [],
+        actions: []
+      };
+    }
+
+    function demoState() {
+      return {
+        currentStep: 0,
+        actionFilter: 'all',
+        meta: {
+          title: 'Monthly Committee & Outing Sync',
+          group: 'Troop 65 Committee',
+          date: '2026-12-06',
+          time: '7:00 PM – 8:05 PM',
+          location: 'Community Hall Room B / Zoom',
+          chair: 'Committee Chair Alex Morgan',
+          scribe: 'Secretary Priya Patel',
+          nextMeeting: '2027-01-10'
+        },
+        participants: [
+          { id: 'p1', name: 'Alex Morgan', role: 'Committee Chair', status: 'Present' },
+          { id: 'p2', name: 'David Bennett', role: 'Scoutmaster', status: 'Present' },
+          { id: 'p3', name: 'Priya Patel', role: 'Secretary', status: 'Present' },
+          { id: 'p4', name: 'Sam Miller', role: 'Treasurer', status: 'Remote' },
+          { id: 'p5', name: 'Elena Vance', role: 'Advancement Chair', status: 'Absent' }
+        ],
+        discussions: [
+          { id: 'd1', topic: 'January Winter Freeze-Out Campout', lead: 'David Bennett', tag: 'Approved', notes: 'Approved Ohiopyle cabin backup in case temps drop below 15°F. Permission slips due Jan 4.' },
+          { id: 'd2', topic: 'Winter Court of Honor Budget & Refreshments', lead: 'Priya Patel', tag: 'Approved', notes: 'Approved $140 budget for cake, cider, and printed programs. Setup starts at 6:15 PM.' },
+          { id: 'd3', topic: 'Troop Trailer Tire & Hitch Inspection', lead: 'Sam Miller', tag: 'Action Needed', notes: 'Trailer inspection expires next month; need two volunteers to take trailer to service shop.' }
+        ],
+        actions: [
+          { id: 'a1', task: 'Send Winter Campout permission slip & packing link on Band', owner: 'David Bennett', due: '2026-12-12', priority: 'High', done: false },
+          { id: 'a2', task: 'Order merit badges & rank patches from Scout Shop', owner: 'Elena Vance', due: '2026-12-10', priority: 'High', done: true },
+          { id: 'a3', task: 'Schedule trailer state inspection & check spare tire', owner: 'Sam Miller', due: '2026-12-20', priority: 'Medium', done: false },
+          { id: 'a4', task: 'Distribute Court of Honor programs & MC script', owner: 'Priya Patel', due: '2026-12-14', priority: 'Medium', done: false }
+        ]
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, meta: { ...defaultState().meta, ...(parsed.meta || {}) } };
+      } catch { return defaultState(); }
+    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} renderKPIs(); }
+    function showToast(msg) {
+      const t = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden'); clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function renderStepTabs() {
+      document.getElementById('step-tabs').innerHTML = STEPS.map(s => `
+        <button onclick="goToStep(${s.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${state.currentStep === s.id ? 'bg-amber-400 text-slate-950 shadow-sm' : 'text-slate-200/80 hover:bg-slate-700/70'}">
+          <i data-lucide="${s.icon}" class="w-3.5 h-3.5"></i><span>${s.id + 1}. ${s.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderKPIs() {
+      const present = state.participants.filter(p => p.status !== 'Absent').length;
+      const openActions = state.actions.filter(a => !a.done).length;
+      const doneActions = state.actions.filter(a => a.done).length;
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Participants</div>
+          <div class="mt-1 text-lg font-extrabold text-slate-900">${present} <span class="text-xs font-medium text-slate-500">/ ${state.participants.length} attending</span></div>
+          <div class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(state.meta.title || 'Untitled Meeting')}</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Discussion Topics</div>
+          <div class="mt-1 text-lg font-extrabold text-[#1e293b]">${state.discussions.length}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${state.discussions.filter(d=>d.tag==='Approved').length} approved decisions</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Open Action Items</div>
+          <div class="mt-1 text-lg font-extrabold ${openActions > 0 ? 'text-amber-600' : 'text-emerald-700'}">${openActions}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${doneActions} completed</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Next Meeting</div>
+          <div class="mt-1 text-base font-extrabold text-slate-900">${escapeHtml(state.meta.nextMeeting || 'TBD')}</div>
+          <div class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(state.meta.group || 'No group')}</div>
+        </div>
+      `;
+    }
+
+    function renderStepContent() {
+      const el = document.getElementById('step-content');
+      if (state.currentStep === 0) el.innerHTML = renderMetaStep();
+      else if (state.currentStep === 1) el.innerHTML = renderDiscussStep();
+      else if (state.currentStep === 2) el.innerHTML = renderActionsStep();
+      else el.innerHTML = renderSummaryStep();
+
+      document.getElementById('mobile-step-label').textContent = `Step ${state.currentStep + 1}/4`;
+      document.getElementById('desktop-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('mobile-prev-btn').disabled = state.currentStep === 0;
+      document.getElementById('desktop-next-btn').disabled = state.currentStep === STEPS.length - 1;
+      document.getElementById('mobile-next-btn').disabled = state.currentStep === STEPS.length - 1;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderMetaStep() {
+      const m = state.meta;
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">1. Meeting Info &amp; Participants</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Record meeting details and track who attended in person, remotely, or was absent.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Meeting Title</label>
+              <input type="text" value="${escapeHtml(m.title)}" oninput="updateMeta('title',this.value)" placeholder="e.g., Monthly Committee Sync" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Group / Team</label>
+              <input type="text" value="${escapeHtml(m.group)}" oninput="updateMeta('group',this.value)" placeholder="e.g., Troop 65 / Product Team" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Meeting Date</label>
+              <input type="date" value="${escapeHtml(m.date)}" oninput="updateMeta('date',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Time</label>
+              <input type="text" value="${escapeHtml(m.time)}" oninput="updateMeta('time',this.value)" placeholder="7:00 PM – 8:00 PM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Location / Link</label>
+              <input type="text" value="${escapeHtml(m.location)}" oninput="updateMeta('location',this.value)" placeholder="Room or Zoom" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Chair / Facilitator</label>
+              <input type="text" value="${escapeHtml(m.chair)}" oninput="updateMeta('chair',this.value)" placeholder="Facilitator name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Next Meeting Date</label>
+              <input type="date" value="${escapeHtml(m.nextMeeting)}" oninput="updateMeta('nextMeeting',this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none" />
+            </div>
+          </div>
+
+          <!-- Participants -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-200">
+            <h3 class="text-sm font-bold text-slate-800">Participants Roster</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 border border-slate-200 p-3 rounded-xl">
+              <input id="p-name" type="text" placeholder="Participant name" class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+              <input id="p-role" type="text" placeholder="Role (e.g., Treasurer)" class="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+              <select id="p-status" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+                <option value="Present">Present</option>
+                <option value="Remote">Remote</option>
+                <option value="Absent">Absent</option>
+              </select>
+              <button onclick="addParticipant()" class="sm:col-span-1 py-2 px-3 rounded-lg bg-[#1e293b] text-white text-xs font-bold">Add</button>
+            </div>
+            <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+              ${state.participants.length ? state.participants.map(p => `
+                <div class="flex items-center justify-between px-3.5 py-2.5 bg-white text-xs sm:text-sm">
+                  <div>
+                    <strong class="text-slate-900">${escapeHtml(p.name)}</strong>
+                    <span class="text-slate-500"> ${p.role ? `(${escapeHtml(p.role)})` : ''}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select onchange="updateParticipant('${p.id}',this.value)" class="px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold min-w-0 truncate">
+                      ${['Present','Remote','Absent'].map(st => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                    <button onclick="removeParticipant('${p.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+              `).join('') : `<div class="p-4 text-center text-xs text-slate-400 bg-white">No participants added yet.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDiscussStep() {
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">2. Key Discussion Points &amp; Decisions</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Log each agenda topic, who led it, key takeaways, and decision status.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 border border-slate-200 p-3.5 rounded-xl">
+            <input id="d-topic" type="text" placeholder="Discussion topic" class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <input id="d-lead" type="text" placeholder="Lead / Presenter" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <select id="d-tag" class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+              <option value="Approved">Approved</option>
+              <option value="Action Needed">Action Needed</option>
+              <option value="Info Only">Info Only</option>
+              <option value="Tabled">Tabled</option>
+            </select>
+            <button onclick="addDiscussion()" class="sm:col-span-1 py-2 px-3 rounded-lg bg-[#1e293b] text-white text-xs font-bold">Add</button>
+            <textarea id="d-notes" rows="2" placeholder="Key discussion notes &amp; decision summary..." class="sm:col-span-12 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none"></textarea>
+          </div>
+          <div class="space-y-3">
+            ${state.discussions.length ? state.discussions.map((d, idx) => `
+              <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-xs font-bold text-slate-400 mr-1">#${idx + 1}</span>
+                    <strong class="text-sm text-slate-900">${escapeHtml(d.topic)}</strong>
+                    <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 uppercase">${escapeHtml(d.tag)}</span>
+                  </div>
+                  <button onclick="removeDiscussion('${d.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+                <div class="text-xs text-slate-500">Lead: <strong>${escapeHtml(d.lead || '—')}</strong></div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(d.notes)}</p>
+              </div>
+            `).join('') : `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 rounded-xl">No discussion points yet. Add above or click Demo.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActionsStep() {
+      const filtered = state.actions.filter(a => {
+        if (state.actionFilter === 'open') return !a.done;
+        if (state.actionFilter === 'done') return a.done;
+        return true;
+      });
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">3. Action Items, Owners &amp; Due Dates</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Assign clear next steps so nothing falls through the cracks after the meeting.</p>
+            </div>
+            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl self-start">
+              ${['all', 'open', 'done'].map(f => `
+                <button onclick="state.actionFilter='${f}'; renderStepContent();" class="px-3 py-1 rounded-lg text-xs font-semibold capitalize transition ${state.actionFilter === f ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">${f}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 border border-slate-200 p-3.5 rounded-xl">
+            <input id="a-task" type="text" placeholder="Action item description" class="sm:col-span-5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <input id="a-owner" type="text" list="participant-names" placeholder="Owner" class="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm outline-none" />
+            <datalist id="participant-names">${state.participants.map(p => `<option value="${escapeHtml(p.name)}"></option>`).join('')}</datalist>
+            <input id="a-due" type="date" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs outline-none" />
+            <select id="a-prio" class="sm:col-span-1 px-2 py-2 rounded-lg border border-slate-300 bg-white text-xs font-medium min-w-0 truncate">
+              <option value="High">High</option><option value="Medium" selected>Med</option><option value="Low">Low</option>
+            </select>
+            <button onclick="addAction()" class="sm:col-span-1 py-2 px-3 rounded-lg bg-[#1e293b] text-white text-xs font-bold">Add</button>
+          </div>
+
+          <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+            ${filtered.length ? filtered.map(a => `
+              <div class="flex items-center justify-between gap-3 px-3.5 py-3 bg-white hover:bg-slate-50">
+                <label class="flex items-start gap-3 flex-1 cursor-pointer">
+                  <input type="checkbox" ${a.done ? 'checked' : ''} onchange="toggleAction('${a.id}')" class="w-4 h-4 mt-0.5 rounded text-emerald-700" />
+                  <div>
+                    <div class="text-sm font-semibold ${a.done ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHtml(a.task)}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Owner: <strong>${escapeHtml(a.owner || 'Unassigned')}</strong> &bull; Due: ${escapeHtml(a.due || 'TBD')} &bull; <span class="${a.priority==='High'?'text-rose-600 font-bold':'text-slate-500'}">${escapeHtml(a.priority)}</span></div>
+                  </div>
+                </label>
+                <button onclick="removeAction('${a.id}')" class="text-slate-400 hover:text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            `).join('') : `<div class="p-6 text-center text-xs text-slate-400 bg-white">No action items in this view.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPlainSummary() {
+      const m = state.meta;
+      const attendees = state.participants.map(p => `${p.name} (${p.status})`).join(', ') || 'None listed';
+      const discText = state.discussions.map((d, i) => `${i + 1}. [${d.tag}] ${d.topic} (${d.lead || '—'}): ${d.notes}`).join('\n') || 'None';
+      const actText = state.actions.map(a => `${a.done ? '[x]' : '[ ]'} ${a.task} — Owner: ${a.owner || 'TBD'} (Due: ${a.due || 'TBD'})`).join('\n') || 'None';
+      return `${m.group ? m.group + ' — ' : ''}${m.title || 'Meeting Minutes'}\nDate: ${m.date || 'TBD'} | Time: ${m.time || 'TBD'} | Location: ${m.location || 'TBD'}\nParticipants: ${attendees}\n\nKEY DISCUSSION POINTS & DECISIONS:\n${discText}\n\nACTION ITEMS:\n${actText}\n\nNext Meeting: ${m.nextMeeting || 'TBD'}`;
+    }
+
+    function renderSummaryStep() {
+      const txt = buildPlainSummary();
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">4. Copy-Ready Summary &amp; Minutes PDF</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Copy a formatted recap for email/Band/Slack or export a clean printable Meeting Minutes PDF.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copySummary()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold">
+                <i data-lucide="copy" class="w-4 h-4"></i><span>Copy Text Recap</span>
+              </button>
+              <button onclick="generateMinutesPDF()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm">
+                <i data-lucide="file-down" class="w-4 h-4"></i><span>Download Minutes PDF</span>
+              </button>
+            </div>
+          </div>
+          <pre class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 whitespace-pre-wrap font-sans leading-relaxed">${escapeHtml(txt)}</pre>
+        </div>
+      `;
+    }
+
+    function updateMeta(k, v) { state.meta[k] = v; saveState(); }
+    function addParticipant() {
+      const name = (document.getElementById('p-name').value || '').trim();
+      const role = (document.getElementById('p-role').value || '').trim();
+      const status = document.getElementById('p-status').value;
+      if (!name) return showToast('Enter participant name');
+      state.participants.push({ id: 'p_' + Date.now(), name, role, status });
+      saveState(); renderStepContent(); showToast('Participant added');
+    }
+    function updateParticipant(id, st) { const p = state.participants.find(x => x.id === id); if (p) p.status = st; saveState(); }
+    function removeParticipant(id) { state.participants = state.participants.filter(x => x.id !== id); saveState(); renderStepContent(); }
+
+    function addDiscussion() {
+      const topic = (document.getElementById('d-topic').value || '').trim();
+      const lead = (document.getElementById('d-lead').value || '').trim();
+      const tag = document.getElementById('d-tag').value;
+      const notes = (document.getElementById('d-notes').value || '').trim();
+      if (!topic) return showToast('Enter discussion topic');
+      state.discussions.push({ id: 'd_' + Date.now(), topic, lead, tag, notes });
+      saveState(); renderStepContent(); showToast('Discussion point added');
+    }
+    function removeDiscussion(id) { state.discussions = state.discussions.filter(x => x.id !== id); saveState(); renderStepContent(); }
+
+    function addAction() {
+      const task = (document.getElementById('a-task').value || '').trim();
+      const owner = (document.getElementById('a-owner').value || '').trim();
+      const due = document.getElementById('a-due').value;
+      const priority = document.getElementById('a-prio').value;
+      if (!task) return showToast('Enter action item');
+      state.actions.push({ id: 'a_' + Date.now(), task, owner, due, priority, done: false });
+      saveState(); renderStepContent(); showToast('Action item added');
+    }
+    function toggleAction(id) { const a = state.actions.find(x => x.id === id); if (a) a.done = !a.done; saveState(); renderStepContent(); }
+    function removeAction(id) { state.actions = state.actions.filter(x => x.id !== id); saveState(); renderStepContent(); }
+
+    function copySummary() {
+      navigator.clipboard.writeText(buildPlainSummary()).then(() => showToast('Recap copied to clipboard'));
+    }
+
+    function goToStep(id) { state.currentStep = id; saveState(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function prevStep() { if (state.currentStep > 0) goToStep(state.currentStep - 1); }
+    function nextStep() { if (state.currentStep < STEPS.length - 1) goToStep(state.currentStep + 1); }
+    function loadDemoMeeting() { state = demoState(); saveState(); renderAll(); showToast('Demo meeting loaded'); }
+
+    let _resetArmed = false;
+    function resetMeeting() {
+      if (!_resetArmed) { _resetArmed = true; showToast('Tap Reset again within 4s to clear'); setTimeout(() => { _resetArmed = false; }, 4000); return; }
+      _resetArmed = false; state = defaultState(); saveState(); renderAll(); showToast('Started blank meeting');
+    }
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      const slug = (state.meta.title || 'minutepulse').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.href = url; a.download = `${slug}-minutes-backup.json`; a.click(); URL.revokeObjectURL(url);
+      showToast('Backup file saved');
+    }
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try { state = { ...defaultState(), ...JSON.parse(e.target.result) }; saveState(); renderAll(); showToast('Minutes restored'); }
+        catch { showToast('Invalid MinutePulse JSON backup'); }
+      };
+      reader.readAsText(file); event.target.value = '';
+    }
+    function openInstallModal() { document.getElementById('install-modal').classList.remove('hidden'); }
+    function closeInstallModal() { document.getElementById('install-modal').classList.add('hidden'); }
+    function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
+
+    async function generateMinutesPDF() {
+      try {
+        const { PDFDocument, StandardFonts, rgb } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+        const m = state.meta;
+        const left = 44; const right = 568;
+        let page = pdfDoc.addPage([612, 792]);
+        let y = 748;
+        const ensureSpace = (n) => { if (y - n < 48) { page = pdfDoc.addPage([612, 792]); y = 748; } };
+        const sec = (title) => {
+          ensureSpace(26);
+          page.drawRectangle({ x: left, y: y - 4, width: right - left, height: 18, color: rgb(0.12, 0.16, 0.23) });
+          page.drawText(title, { x: left + 6, y: y + 1, size: 10, font: fontBold, color: rgb(1, 1, 1) });
+          y -= 22;
+        };
+
+        page.drawRectangle({ x: 0, y: 734, width: 612, height: 58, color: rgb(0.12, 0.16, 0.23) });
+        page.drawText(`${(m.group || 'MEETING').toUpperCase()} — MINUTES & ACTION ITEMS`, { x: left, y: 760, size: 14, font: fontBold, color: rgb(1, 1, 1) });
+        page.drawText(`${m.title || 'Meeting'}  |  ${m.date || 'Date TBD'}  |  ${m.time || ''}`, { x: left, y: 742, size: 9.5, font: fontReg, color: rgb(0.98, 0.8, 0.35) });
+        y = 710;
+
+        page.drawText(`Location: ${m.location || '—'}   |   Chair: ${m.chair || '—'}   |   Next Meeting: ${m.nextMeeting || 'TBD'}`, { x: left, y, size: 9, font: fontReg });
+        y -= 20;
+
+        sec(`PARTICIPANTS (${state.participants.length})`);
+        state.participants.forEach(p => {
+          ensureSpace(14);
+          page.drawText(`• ${p.name}${p.role ? ` (${p.role})` : ''} — ${p.status}`, { x: left + 4, y, size: 9, font: fontReg });
+          y -= 13;
+        });
+        y -= 10;
+
+        sec(`KEY DISCUSSION POINTS & DECISIONS (${state.discussions.length})`);
+        state.discussions.forEach((d, i) => {
+          ensureSpace(28);
+          page.drawText(`${i + 1}. [${d.tag}] ${d.topic} (${d.lead || '—'})`, { x: left + 4, y, size: 9, font: fontBold }); y -= 13;
+          page.drawText(`   ${(d.notes || '').slice(0, 92)}`, { x: left + 6, y, size: 8.5, font: fontReg, color: rgb(0.25, 0.25, 0.25) }); y -= 15;
+        });
+        y -= 10;
+
+        sec(`ACTION ITEMS (${state.actions.length})`);
+        state.actions.forEach(a => {
+          ensureSpace(15);
+          const mark = a.done ? '[X]' : '[ ]';
+          page.drawText(`${mark} ${a.task.slice(0, 56)} — ${a.owner || 'TBD'} (Due: ${a.due || 'TBD'})`, { x: left + 4, y, size: 9, font: fontReg });
+          y -= 14;
+        });
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const fileName = `${(m.title || 'minutepulse-minutes').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`;
+        const file = new File([blob], fileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'MinutePulse Minutes PDF' }); showToast('PDF shared'); return; } catch {}
+        }
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank');
+        if (!win) { const link = document.createElement('a'); link.href = url; link.download = fileName; link.click(); }
+        showToast('Minutes PDF ready');
+      } catch (err) { showToast('PDF error: ' + err.message); }
+    }
+
+    function renderAll() { renderStepTabs(); renderKPIs(); renderStepContent(); }
+    renderAll();
+  </script>
+</body>
+</html>
